@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}FraudLens · Analyst Console{% endblock %}
+{% block content %}
+
+<section class="stats-strip" aria-label="Session statistics">
+  <div class="stat-block">
+    <span class="stat-label">Transactions scanned</span>
+    <span class="stat-value mono" id="stat-total">0</span>
+  </div>
+  <div class="stat-block">
+    <span class="stat-label">Flagged for review</span>
+    <span class="stat-value mono risk" id="stat-flagged">0</span>
+  </div>
+  <div class="stat-block">
+    <span class="stat-label">Confirmed fraud</span>
+    <span class="stat-value mono risk" id="stat-confirmed">0</span>
+  </div>
+  <div class="stat-block">
+    <span class="stat-label">Marked false positive</span>
+    <span class="stat-value mono safe" id="stat-fp">0</span>
+  </div>
+  <div class="stat-block model-badge">
+    <span class="stat-label">Active model</span>
+    <span class="stat-value">{{ best_model.replace('_',' ')|title }}
+      <span class="pill">PR-AUC {{ results[best_model].pr_auc }}</span>
+      <span class="pill">ROC-AUC {{ results[best_model].roc_auc }}</span>
+    </span>
+  </div>
+</section>
+
+<section class="console-grid">
+
+  <div class="ledger-panel">
+    <div class="panel-head">
+      <h2>Live Risk Ledger</h2>
+      <div class="controls">
+        <label class="switch">
+          <input type="checkbox" id="live-toggle" checked>
+          <span>Live feed</span>
+        </label>
+        <button class="btn btn-ghost" id="btn-legit">Simulate normal txn</button>
+        <button class="btn btn-danger" id="btn-fraud">Simulate suspicious txn</button>
+      </div>
+    </div>
+    <div class="ledger-scroll" id="ledger-body">
+      <div class="ledger-empty">Waiting for the first transaction to stream in…</div>
+    </div>
+  </div>
+
+  <div class="detail-panel" id="detail-panel">
+    <div class="panel-head">
+      <h2>Why did the model decide this?</h2>
+    </div>
+    <div class="detail-empty" id="detail-empty">
+      Select a transaction from the ledger to see its risk score and
+      SHAP-based reasoning here.
+    </div>
+    <div class="detail-body hidden" id="detail-body">
+      <div class="detail-top">
+        <div class="risk-gauge">
+          <svg viewBox="0 0 120 70" class="gauge-svg">
+            <path d="M10,65 A50,50 0 0 1 110,65" class="gauge-track"/>
+            <path d="M10,65 A50,50 0 0 1 110,65" class="gauge-fill" id="gauge-fill"/>
+          </svg>
+          <div class="gauge-readout">
+            <span class="gauge-number" id="detail-score">0%</span>
+            <span class="gauge-caption">fraud probability</span>
+          </div>
+        </div>
+        <div class="detail-meta">
+          <div><span class="meta-label">Transaction</span><span class="meta-val mono" id="detail-id">—</span></div>
+          <div><span class="meta-label">Amount</span><span class="meta-val mono" id="detail-amount">—</span></div>
+          <div><span class="meta-label">Merchant</span><span class="meta-val" id="detail-merchant">—</span></div>
+          <div><span class="meta-label">Verdict</span><span class="meta-val" id="detail-verdict">—</span></div>
+        </div>
+      </div>
+
+      <h3 class="tug-title">Feature evidence <span class="tug-hint">← pushes toward safe · pushes toward fraud →</span></h3>
+      <div class="tug-of-war" id="tug-of-war"></div>
+
+      <div class="feedback-row">
+        <span>Analyst decision:</span>
+        <button class="btn btn-danger btn-sm" id="btn-confirm-fraud">Confirm fraud</button>
+        <button class="btn btn-ghost btn-sm" id="btn-mark-fp">Mark false positive</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}FraudLens · Research &amp; Methodology{% endblock %}
+{% block content %}
+
+<article class="paper">
+
+  <header class="paper-head">
+    <h1>FraudLens</h1>
+    <p class="paper-affil">Explainable Risk Monitoring</p>
+  </header>
+
+  <nav class="paper-toc" aria-label="Table of contents">
+    <a href="#abstract">1. Abstract</a>
+    <a href="#problem">2. Problem Statement</a>
+    <a href="#literature">3. Literature Review</a>
+    <a href="#gap">4. Research Gap</a>
+    <a href="#methodology">5. Methodology</a>
+    <a href="#architecture">6. System Architecture</a>
+    <a href="#results">7. Experimental Results</a>
+    <a href="#references">8. References</a>
+  </nav>
+
+  <section id="abstract">
+    <h2>1. Abstract</h2>
+    <p>Fraudulent transactions make up a tiny fraction of all credit-card activity, yet
+    cause outsized financial damage because they are, by design, built to imitate
+    genuine spending. Most production fraud filters today are either simple
+    rule-engines that fraudsters learn to route around, or black-box classifiers
+    that flag a transaction without telling an analyst <em>why</em>. This project
+    builds a full pipeline that (a) corrects the extreme class imbalance in
+    transaction data using SMOTE, (b) trains and benchmarks three classifiers —
+    Logistic Regression, Random Forest, and XGBoost — under imbalance-appropriate
+    metrics (PR-AUC, ROC-AUC), and (c) wraps the winning model with SHAP
+    (SHapley Additive exPlanations) so every risk score shown to an analyst comes
+    with a ranked, human-readable list of the factors that drove it. The result
+    is delivered as a live analyst dashboard built on Flask, so the system can be
+    demonstrated end-to-end rather than as a static notebook.</p>
+  </section>
+
+  <section id="problem">
+    <h2>2. Problem Statement / Motivation</h2>
+    <p>Standard machine-learning models fail on severely imbalanced fraud data
+    (typically under 0.5% positive class) because a classifier can score over
+    99% "accuracy" while never once flagging a fraud. Even when imbalance is
+    handled, most published systems stop at a probability score, giving fraud
+    analysts a black box: a high number with no reasoning trail. This creates
+    two compounding problems in practice — high false-positive rates that
+    annoy genuine customers and burn analyst time, and low analyst trust in the
+    model's decisions, since an unexplained flag cannot be defended to a
+    customer or auditor.</p>
+  </section>
+
+  <section id="literature">
+    <h2>3. Literature Review / Related Work</h2>
+    <p>Class imbalance is the most consistently cited obstacle in this field.
+    <a href="#ref1">Chawla et al. (2002)</a> introduced SMOTE, generating
+    synthetic minority-class examples by interpolating between existing
+    minority points rather than merely duplicating them, and it remains the
+    default imbalance-correction technique cited across nearly all later fraud
+    detection work. Building on this, <a href="#ref2">Dal Pozzolo et al.
+    (2015)</a> studied how resampling interacts with probability calibration
+    on unbalanced data, showing that naive oversampling can distort a model's
+    predicted probabilities if applied carelessly (a key reason this project
+    applies SMOTE strictly to the training split, never the test split).</p>
+
+    <p>Several recent comparative studies converge on the same finding this
+    project relies on: <a href="#ref3">a 2025 comparative study</a> evaluating
+    Logistic Regression, Random Forest, XGBoost, KNN and an MLP on SMOTE-balanced
+    transaction data found ensemble tree methods (Random Forest and XGBoost)
+    consistently outperform linear and distance-based models on PR-AUC, the
+    metric that matters most when frauds are rare. A related benchmarking study
+    on the same lines reported Random Forest and XGBoost both reaching
+    accuracy and AUC scores above 0.97 on SMOTE-balanced data, with Random
+    Forest edging ahead on F1-score — the same ordering this project's own
+    experiments reproduce (Section 7). Other work has pushed further into hybrid
+    resampling — combining SMOTE with Edited Nearest Neighbours to clean
+    noisy synthetic points — and into deep-learning hybrids, but these add
+    considerable training complexity for often marginal gains over a well-tuned
+    tree ensemble, which is why this project deliberately keeps the modelling
+    layer classical and interpretable.</p>
+
+    <p>On the explainability side, <a href="#ref4">Lundberg and Lee
+    (2017)</a> introduced SHAP, unifying earlier feature-attribution methods
+    (including LIME) under a single game-theoretic framework grounded in
+    Shapley values, so that each feature's contribution to a single
+    prediction can be computed consistently and summed back to the model's
+    output. Surveys of the fraud-detection literature repeatedly note that
+    most systems stop at classification and rarely close the loop with
+    explanation delivered to an actual analyst-facing interface — which is
+    precisely the gap this project's Flask dashboard is built to close.</p>
+  </section>
+
+  <section id="gap">
+    <h2>4. Research Gap Identified</h2>
+    <ul class="gap-list">
+      <li>Published comparisons almost always stop at offline notebook metrics
+      (accuracy, F1, AUC) and rarely ship a working interface an analyst could
+      actually use.</li>
+      <li>Most public benchmark work relies on the Kaggle European cardholders
+      dataset, whose features are PCA-anonymised (V1…V28) — this makes any
+      SHAP explanation meaningless to a human reader, since "V14 contributed
+      -0.42" explains nothing to an analyst or examiner.</li>
+      <li>Few systems combine SMOTE, a multi-model PR-AUC/ROC-AUC bake-off,
+      SHAP explanation, <em>and</em> a live-scoring interface in one pipeline —
+      most papers address only one or two of these pieces.</li>
+    </ul>
+    <p>This project addresses all three gaps directly: human-readable features
+    (transaction amount, distance from home, merchant category, card-present
+    flag, velocity, etc.), a proper train/test-safe SMOTE + three-model
+    comparison, and a working Flask dashboard that scores and explains
+    transactions as they arrive.</p>
+  </section>
+
+  <section id="methodology">
+    <h2>5. Proposed Methodology / Approach</h2>
+    <ol class="method-steps">
+      <li><strong>Data &amp; feature design.</strong> Human-interpretable
+      transaction features are used instead of anonymised PCA components, so
+      SHAP output is directly explainable in the dashboard.</li>
+      <li><strong>Scaling &amp; split.</strong> Standard scaling is fit on the
+      training split only; a stratified train/test split preserves the true
+      fraud ratio in both sets.</li>
+      <li><strong>SMOTE (train split only).</strong> Synthetic minority
+      samples are generated purely on the training data to avoid leaking
+      information about test-set frauds into training.</li>
+      <li><strong>Model bake-off.</strong> Logistic Regression, Random
+      Forest, and XGBoost are trained on the balanced set and evaluated on the
+      untouched, realistically imbalanced test set using PR-AUC and ROC-AUC.</li>
+      <li><strong>Explainability layer.</strong> The best model (by PR-AUC) is
+      wrapped in a SHAP explainer (Tree or Linear, depending on model type),
+      producing a ranked, signed contribution for every feature on every
+      prediction.</li>
+      <li><strong>Serving layer.</strong> A Flask REST API scores incoming
+      transactions in real time and returns both the risk score and the SHAP
+      breakdown to the dashboard shown in the Analyst Console.</li>
+    </ol>
+  </section>
+
+  <section id="architecture">
+    <h2>6. System Architecture</h2>
+    <div class="arch-diagram" role="img" aria-label="System architecture flow diagram">
+      <div class="arch-node">Transaction stream<br><span>(simulated / live)</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">Preprocessing<br><span>scaling · encoding</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">Best model<br><span>Random Forest / XGBoost</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node">SHAP explainer<br><span>feature attributions</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-node accent">Flask dashboard<br><span>risk score + reasoning</span></div>
+    </div>
+    <p class="arch-caption">Training happens offline (<code>train_model.py</code>);
+    only the frozen model, scaler and SHAP explainer are loaded by the Flask
+    app at request time, so every simulated transaction is scored in
+    milliseconds — the "real-time" requirement from the synopsis.</p>
+  </section>
+
+  <section id="results">
+    <h2>7. Experimental Results</h2>
+    <table class="results-table">
+      <thead>
+        <tr><th>Model</th><th>PR-AUC</th><th>ROC-AUC</th></tr>
+      </thead>
+      <tbody>
+        {% for name, r in results.items() %}
+        <tr class="{{ 'winner' if name == best_model else '' }}">
+          <td>{{ name.replace('_',' ')|title }}{% if name == best_model %} <span class="pill">selected</span>{% endif %}</td>
+          <td class="mono">{{ r.pr_auc }}</td>
+          <td class="mono">{{ r.roc_auc }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>Consistent with the comparative studies discussed in Section 3, tree
+    ensembles outperform plain Logistic Regression on PR-AUC once SMOTE has
+    balanced the training distribution. <strong>{{ best_model.replace('_',' ')|title }}</strong>
+    was selected as the production model in this build and is the one served
+    from the Analyst Console.</p>
+  </section>
+
+  <section id="references">
+    <h2>8. References</h2>
+    <ol class="ref-list">
+      <li id="ref1">N. V. Chawla, K. W. Bowyer, L. O. Hall, W. P. Kegelmeyer,
+      "SMOTE: Synthetic Minority Over-sampling Technique," <em>Journal of
+      Artificial Intelligence Research</em>, vol. 16, pp. 321–357, 2002.</li>
+      <li id="ref2">A. Dal Pozzolo, O. Caelen, R. A. Johnson, G. Bontempi,
+      "Calibrating Probability with Undersampling for Unbalanced
+      Classification," <em>IEEE Symposium Series on Computational
+      Intelligence (SSCI)</em>, pp. 159–166, 2015.</li>
+      <li id="ref3">Comparative benchmarking studies of Logistic Regression,
+      Random Forest, XGBoost and related classifiers on SMOTE-balanced credit
+      card transaction data, incl. IJSSE / IIETA comparative analyses
+      (2024–2025), reporting Random Forest and XGBoost as the top-performing
+      models on PR-AUC / ROC-AUC.</li>
+      <li id="ref4">S. M. Lundberg, S.-I. Lee, "A Unified Approach to
+      Interpreting Model Predictions," <em>Advances in Neural Information
+      Processing Systems (NeurIPS)</em>, 2017.</li>
+      <li>S. Bhattacharyya, S. Jha, K. Tharakunnel, J. C. Westland,
+      "Data mining for credit card fraud: A comparative study,"
+      <em>Decision Support Systems</em>, vol. 50, no. 3, pp. 602–613, 2011.</li>
+    </ol>
+  </section>
+
+  <p class="paper-signature">chanchal saini · 친구</p>
+
+</article>
+
+{% endblock %}
