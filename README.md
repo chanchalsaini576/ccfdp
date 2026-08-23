@@ -1,11 +1,7 @@
 # FraudLens
 ### Explainable AI-Driven Credit Card Fraud Detection System with Real-Time Risk Monitoring
 
-**B.Tech VII Semester · Project Synopsis (Project-I)**
-Govt. Engineering College, Ajmer — Department of Computer Science & Engineering
 
-Team: Chanchal Saini (Leader, 23CS22) · Mokshit Agrawal (23CS75) · Ashok Kumawat (23CS17) · Lakshya Hada (23CS58)
-Supervisor: Mrs. Samman Rasheed, Assistant Professor, CSE
 
 ---
 
