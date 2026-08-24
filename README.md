@@ -121,6 +121,12 @@ python3 src/app.pypython3 src/app.py
 Then open your browser at:
 ```
 http://127.0.0.1:5000
+
+
+
+## Live Demo
+
+https://ccfdp-1.onrender.com
 ```
 
 That's it. The Analyst Console will start streaming simulated transactions
