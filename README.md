@@ -1,361 +1,252 @@
-FraudLens
+FraudLens – Credit Card Fraud Detection & Risk Monitoring
 
-Explainable AI-Driven Credit Card Fraud Detection System with Real-Time Risk Monitoring
+FraudLens is a B.Tech project that explores how machine learning can be used to detect suspicious credit card transactions and show the reasons behind a prediction.
 
-FraudLens is an end-to-end machine learning based credit card fraud detection system that combines imbalanced-data handling, multiple machine learning models, SHAP explainability, real-time risk scoring, and a Flask-based monitoring dashboard.
+The project combines a machine learning pipeline with a Flask dashboard. The dashboard simulates incoming transactions, assigns a fraud-risk score, and shows feature-level explanations using SHAP.
 
-🚀 Live Demo
+Live Demo
 
-🌐 FraudLens Live Application
+Website: https://ccfdp-1.onrender.com
 
-https://ccfdp-1.onrender.com
+GitHub: https://github.com/chanchalsaini576/ccfdp
 
-💻 GitHub Repository
+Note: The live application uses simulated transaction data for demonstration. It is not connected to any real bank or payment system.
 
-https://github.com/chanchalsaini576/ccfdp
+1. What the project does
 
-📌 Project Overview
+The project follows this basic flow:
 
-Credit card fraud detection is a highly imbalanced classification problem because fraudulent transactions represent only a very small percentage of total transactions.
+Transaction Data
+      ↓
+Preprocessing
+      ↓
+Train/Test Split
+      ↓
+SMOTE for Class Imbalance
+      ↓
+Model Training
+      ↓
+Model Comparison
+      ↓
+Best Model
+      ↓
+SHAP Explanation
+      ↓
+Flask Dashboard
 
-FraudLens addresses this problem by building a complete fraud detection pipeline that:
+The main goal was not only to predict fraud, but also to make the prediction easier to understand.
 
-Generates realistic synthetic transaction data
+2. Main Features
 
-Handles severe class imbalance using SMOTE
+Fraud detection
 
-Trains multiple machine learning models
-
-Compares models using PR-AUC and ROC-AUC
-
-Selects the best-performing model
-
-Uses SHAP for explainable predictions
-
-Provides real-time transaction risk monitoring
-
-Displays fraud alerts through an interactive Flask dashboard
-
-Provides a research and methodology section for academic presentation
-
-Is deployed as a public web application
-
-1. Key Features
-
-🔹 Synthetic Transaction Dataset
-
-The project generates 50,000 synthetic transactions using:
-
-data/generate_data.py
-
-The dataset contains approximately 0.45% fraudulent transactions, representing a severely imbalanced classification problem.
-
-Instead of anonymized features such as:
-
-V1, V2, V3, ..., V28
-
-the dataset uses human-readable transaction features such as:
-
-Transaction amount
-
-Distance from home
-
-Merchant category
-
-Card-present status
-
-Transaction velocity
-
-Transaction-related behavioral features
-
-This makes the machine learning predictions easier to interpret using SHAP.
-
-🔹 Machine Learning Pipeline
-
-The training pipeline is implemented in:
-
-src/train_model.py
-
-The system performs:
-
-Data loading
-
-Feature preprocessing
-
-Stratified train/test split
-
-Feature scaling
-
-SMOTE on training data
-
-Model training
-
-Model comparison
-
-PR-AUC evaluation
-
-ROC-AUC evaluation
-
-Best model selection
-
-SHAP explainer creation
-
-Model artifact saving
-
-🔹 Multiple Machine Learning Models
-
-FraudLens compares three machine learning algorithms:
+The project trains and compares:
 
 Logistic Regression
 
-Used as an interpretable baseline classification model.
-
 Random Forest
-
-An ensemble learning algorithm capable of capturing nonlinear relationships between features.
 
 XGBoost
 
-A gradient boosting algorithm commonly used for structured/tabular machine learning problems.
+The best-performing model is saved and used by the Flask application.
 
-The best-performing model is selected based on the evaluation results.
+Imbalanced data handling
 
-2. Handling Class Imbalance
+Fraud is a minority class, so the training process uses SMOTE (Synthetic Minority Over-sampling Technique) on the training data.
 
-Fraud detection datasets are naturally highly imbalanced.
+Explainable predictions
 
-In this project, fraudulent transactions represent approximately:
+The project uses SHAP to show which transaction features contributed to a prediction.
 
-0.45%
+For example, the dashboard can show that factors such as:
 
-of the dataset.
+High transaction amount
 
-A model trained directly on such data may become biased toward the majority class.
+Large distance from home
 
-FraudLens uses:
+Unusual transaction velocity
 
-SMOTE
+New merchant activity
 
-Synthetic Minority Over-sampling Technique
+contributed to a higher risk score.
 
-SMOTE is applied only to the training data after the train/test split.
+Real-time-style dashboard
 
-This prevents information from the test set from leaking into the training process.
+The Flask application simulates transactions arriving continuously and displays:
 
-The workflow is:
+Transaction details
 
-Original Dataset
-       ↓
-Train / Test Split
-       ↓
-Training Data
-       ↓
-SMOTE
-       ↓
-Balanced Training Data
-       ↓
-Model Training
+Risk score
 
-3. Model Evaluation
+Fraud alert status
 
-FraudLens uses metrics that are suitable for highly imbalanced classification.
+Feature contributions
+
+Recent transaction activity
+
+3. Dataset
+
+The project uses a synthetic dataset created specifically for this project.
+
+The dataset contains around 50,000 transactions with a very small percentage of fraudulent records.
+
+The generator is:
+
+data/generate_data.py
+
+The generated file is:
+
+data/transactions.csv
+
+The features are designed to be understandable instead of using anonymized columns such as V1, V2, etc.
+
+Some examples include:
+
+amount
+
+hour_of_day
+
+day_of_week
+
+distance_from_home_km
+
+distance_from_last_txn_km
+
+txn_per_hour
+
+velocity_last_hour
+
+merchant_category
+
+is_online
+
+is_foreign_country
+
+card_present
+
+avg_amount_30d
+
+account_age_days
+
+is_new_merchant
+
+4. Machine Learning Approach
+
+The training code is in:
+
+src/train_model.py
+
+Step 1: Prepare the data
+
+The generated transaction data is loaded and prepared for model training.
+
+Step 2: Split the data
+
+A stratified train/test split is used so that the class distribution is preserved as much as possible.
+
+Step 3: Scale the features
+
+Standard scaling is applied to the numeric model inputs.
+
+Step 4: Handle class imbalance
+
+SMOTE is applied to the training data.
+
+The test set is kept separate so that evaluation is not performed on SMOTE-generated test samples.
+
+Step 5: Train multiple models
+
+The project trains:
+
+Logistic Regression
+Random Forest
+XGBoost
+
+Step 6: Compare the models
+
+The models are compared using:
 
 PR-AUC
 
-Precision-Recall Area Under the Curve is especially useful for evaluating minority-class performance in fraud detection.
-
-It focuses on the relationship between:
-
-Precision
-
-Recall
-
-for the fraud class.
-
 ROC-AUC
 
-ROC-AUC measures the ability of the model to distinguish between fraudulent and legitimate transactions across different classification thresholds.
+Step 7: Save the selected model
 
-The project compares the three models using both:
+The trained files are stored in:
 
-PR-AUC
-ROC-AUC
+models/
 
-4. Explainable AI with SHAP
+5. Why PR-AUC is used
 
-FraudLens uses SHAP (SHapley Additive exPlanations) to explain individual model predictions.
+Fraud detection is an imbalanced classification problem.
 
-Instead of only displaying:
+For that reason, accuracy alone can be misleading. A model could get high accuracy by predicting most transactions as legitimate.
 
-Fraud Probability: 94%
+PR-AUC is useful because it focuses on precision and recall for the positive/fraud class.
 
-the system also explains which features contributed to the prediction.
+ROC-AUC is also calculated to compare the models' overall ability to separate the two classes.
 
-For example:
+6. Explainable AI with SHAP
 
-High Transaction Amount
+After selecting the model, the application uses SHAP to explain individual predictions.
+
+The dashboard shows a small set of the most important feature contributions for each transaction.
+
+The idea is simple:
+
+Feature contribution
         ↓
-Higher Fraud Risk
+How much did this feature
+affect this prediction?
 
-Large Distance From Home
-        ↓
-Higher Fraud Risk
+This is useful for understanding why a transaction was flagged instead of only seeing a final fraud score.
 
-Normal Transaction Velocity
-        ↓
-Lower Fraud Risk
+7. Flask Dashboard
 
-The dashboard visualizes these contributions as a feature-level SHAP tug-of-war.
-
-Interpretation
-
-Features contributing toward fraud are displayed as pushing the prediction toward:
-
-FRAUD
-
-Features contributing toward legitimate activity push the prediction toward:
-
-SAFE
-
-The magnitude of the SHAP value represents the contribution of the feature to the model's prediction.
-
-5. Real-Time Risk Monitoring
-
-FraudLens includes a Flask-based Analyst Console.
-
-The application is implemented in:
+The web application is implemented in:
 
 src/app.py
 
-The dashboard simulates transactions arriving continuously.
+The frontend files are:
 
-Each transaction goes through:
+templates/
+static/
 
-Transaction
-     ↓
-Feature Processing
-     ↓
-Trained ML Model
-     ↓
-Risk Score
-     ↓
-Fraud / Safe Classification
-     ↓
-SHAP Explanation
-     ↓
-Dashboard
+The dashboard includes:
 
-The trained model is loaded when the application starts.
+Live transaction feed
 
-The system does not retrain the model for every transaction.
+Risk score
 
-Instead:
+Fraud alert indicator
 
-Training happens offline
+SHAP explanation
 
-Inference happens in real time
-
-This makes the application suitable for demonstrating real-time fraud risk monitoring.
-
-6. Analyst Console
-
-The live dashboard provides an analyst-oriented interface containing:
-
-Live Risk Ledger
-
-Transaction information
-
-Fraud risk score
-
-Fraud/Safe classification
-
-SHAP feature explanations
+Analyst feedback
 
 Suspicious transaction simulation
 
-Real-time transaction stream
+The application loads the already-trained model artifacts when it starts.
 
-Users can select transactions from the risk ledger to inspect the model's reasoning.
+Training is therefore done offline, while prediction happens during the live dashboard session.
 
-7. Suspicious Transaction Simulation
+8. Project Structure
 
-The dashboard includes a:
-
-Simulate Suspicious Transaction
-
-feature.
-
-This allows a suspicious transaction pattern to be generated on demand.
-
-It is useful for:
-
-Project demonstrations
-
-Viva presentations
-
-Testing the fraud detection pipeline
-
-Demonstrating SHAP explanations
-
-The live demo traffic is intentionally more likely to contain suspicious transactions than the original training distribution so that fraud alerts are visible during a short demonstration.
-
-The underlying training dataset remains highly imbalanced.
-
-8. Project Architecture
-
-                  Synthetic Dataset
-                         │
-                         ▼
-                Data Preprocessing
-                         │
-                         ▼
-              Stratified Train/Test Split
-                         │
-                         ▼
-                       SMOTE
-                         │
-                         ▼
-              ┌──────────┼──────────┐
-              │          │          │
-              ▼          ▼          ▼
-          Logistic    Random      XGBoost
-         Regression   Forest
-              │          │          │
-              └──────────┼──────────┘
-                         ▼
-                  Model Evaluation
-                         │
-                    PR-AUC / ROC-AUC
-                         │
-                         ▼
-                   Best Model
-                         │
-                         ▼
-                  SHAP Explainer
-                         │
-                         ▼
-                Saved Model Artifacts
-                         │
-                         ▼
-                   Flask Application
-                         │
-                         ▼
-                 Real-Time Risk Engine
-                         │
-                         ▼
-                  Analyst Dashboard
-
-9. Project Structure
-
-fraud-detection-project/
+ccfdp/
 │
 ├── data/
 │   ├── generate_data.py
 │   └── transactions.csv
 │
 ├── src/
-│   ├── train_model.py
-│   └── app.py
+│   ├── app.py
+│   └── train_model.py
+│
+├── models/
+│   ├── best_model.pkl
+│   ├── scaler.pkl
+│   ├── explainer.pkl
+│   └── metadata.json
 │
 ├── templates/
 │   ├── base.html
@@ -368,161 +259,43 @@ fraud-detection-project/
 │   └── js/
 │       └── dashboard.js
 │
-├── models/
-│   ├── best_model.pkl
-│   ├── scaler.pkl
-│   ├── explainer.pkl
-│   └── metadata.json
-│
 ├── requirements.txt
 └── README.md
 
-10. Technologies Used
+9. How to run it locally
 
-Programming Language
-
-Python
-
-Machine Learning
-
-Scikit-learn
-
-XGBoost
-
-Imbalanced-learn
-
-SHAP
-
-Data Processing
-
-Pandas
-
-NumPy
-
-Joblib
-
-Web Development
-
-Flask
-
-HTML
-
-CSS
-
-JavaScript
-
-Deployment
-
-GitHub
-
-Render
-
-Gunicorn
-
-11. Installation
-
-Step 1 — Clone the Repository
+1. Clone the repository
 
 git clone https://github.com/chanchalsaini576/ccfdp.git
-
-Navigate into the project:
-
 cd ccfdp
 
-Step 2 — Create Virtual Environment
+2. Create a virtual environment
 
 Windows
 
 python -m venv venv
-
-Activate it:
-
 venv\Scripts\activate
 
 macOS / Linux
 
 python3 -m venv venv
-
-Activate it:
-
 source venv/bin/activate
 
-12. Install Dependencies
-
-Run:
+3. Install dependencies
 
 pip install -r requirements.txt
 
-The project requires packages including:
+4. Generate the dataset
 
-Flask==3.0.3
-scikit-learn==1.4.2
-imbalanced-learn==0.12.3
-xgboost==2.0.3
-shap==0.45.1
-joblib==1.4.2
-pandas==2.2.2
-numpy==1.26.4
-gunicorn
-
-13. Generate Dataset
-
-The dataset is already included in:
-
-data/transactions.csv
-
-If you want to regenerate it:
+The dataset is already included, but it can be regenerated with:
 
 python data/generate_data.py
 
-Expected output is approximately:
-
-Generated 50000 transactions -> data/transactions.csv
-Fraud count: 224 (0.448%)
-
-The generation process uses a fixed random seed for reproducibility.
-
-14. Train the Models
-
-The trained model files are already included in the repository.
-
-To retrain the models:
+5. Train the models
 
 python src/train_model.py
 
-The script will:
-
-Load the dataset
-
-Preprocess the features
-
-Split the dataset
-
-Apply SMOTE to the training set
-
-Train Logistic Regression
-
-Train Random Forest
-
-Train XGBoost
-
-Calculate PR-AUC
-
-Calculate ROC-AUC
-
-Select the best model
-
-Create the SHAP explainer
-
-Save the model artifacts
-
-The resulting files are stored in:
-
-models/
-
-15. Run the Application Locally
-
-Start the Flask application:
+6. Start the application
 
 python src/app.py
 
@@ -530,273 +303,135 @@ Open:
 
 http://127.0.0.1:5000
 
-The dashboard should start displaying simulated transactions.
+10. Deployment
 
-16. Research & Methodology Page
+The project is deployed as a Flask web service on Render.
 
-The project includes a dedicated research page:
-
-/about
-
-When running locally:
-
-http://127.0.0.1:5000/about
-
-The page contains:
-
-Abstract
-
-Problem Statement
-
-Literature Review
-
-Research Gap
-
-Proposed Methodology
-
-System Architecture
-
-Results
-
-Project Timeline
-
-References
-
-This section is intended to support academic evaluation and project viva presentations.
-
-17. Model Artifacts
-
-The trained model components are stored in:
-
-models/
-
-best_model.pkl
-
-Contains the selected machine learning model.
-
-scaler.pkl
-
-Contains the feature scaling object used during preprocessing.
-
-explainer.pkl
-
-Contains the SHAP explainer used for prediction explanations.
-
-metadata.json
-
-Contains model metadata and evaluation results used by the application.
-
-18. Why the System Is Real-Time
-
-The system separates training from prediction.
-
-Training
-
-Training happens offline:
-
-python src/train_model.py
-
-This is computationally expensive and does not need to happen for every transaction.
-
-Prediction
-
-The Flask application loads the trained model when it starts.
-
-For each incoming transaction:
-
-Transaction
-     ↓
-Preprocessing
-     ↓
-Model Prediction
-     ↓
-Risk Score
-     ↓
-Classification
-     ↓
-SHAP Explanation
-
-Only inference is performed during live operation.
-
-This allows the application to simulate real-time fraud monitoring.
-
-19. Why Accuracy Is Not the Main Metric
-
-Fraud detection is a highly imbalanced classification problem.
-
-For example, if almost all transactions are legitimate, a model could achieve very high accuracy simply by predicting:
-
-SAFE
-
-for almost every transaction.
-
-Such a model would still be poor at detecting fraud.
-
-Therefore, FraudLens focuses on:
-
-PR-AUC
-
-ROC-AUC
-
-rather than relying only on accuracy.
-
-20. Why SHAP Is Important
-
-Traditional machine learning systems may only output:
-
-Fraud
-
-FraudLens additionally provides an explanation:
-
-Fraud
-+
-Why was it classified as fraud?
-
-SHAP helps identify the contribution of individual features to a prediction.
-
-This makes the system more transparent and useful for analysts.
-
-21. Future Scope
-
-The current architecture can be extended in several ways.
-
-Kafka-Based Transaction Streaming
-
-The current transaction simulation can be replaced with a streaming architecture:
-
-Kafka Producer
-      ↓
-Kafka Consumer
-      ↓
-Fraud Detection Model
-      ↓
-Risk Scoring
-      ↓
-Dashboard
-
-Database Integration
-
-Future versions can store:
-
-Transactions
-
-Fraud alerts
-
-Analyst feedback
-
-Risk scores
-
-Prediction history
-
-using a database.
-
-Model Monitoring
-
-The system can be extended with:
-
-Model drift detection
-
-Performance monitoring
-
-False-positive tracking
-
-Fraud detection rate monitoring
-
-Periodic model retraining
-
-Automated Retraining
-
-Confirmed fraud and analyst feedback can be used to periodically retrain the model.
-
-Docker Deployment
-
-The application can be containerized using Docker for easier deployment across different environments.
-
-22. Troubleshooting
-
-Problem
-
-Solution
-
-ModuleNotFoundError
-
-Activate the virtual environment and run pip install -r requirements.txt.
-
-gunicorn: command not found
-
-Make sure gunicorn exists in requirements.txt and redeploy.
-
-Port 5000 already in use
-
-Stop the process using port 5000 or change the Flask port.
-
-Model loading error
-
-Check that all files inside models/ are present.
-
-Dashboard does not show transactions
-
-Check browser console and Flask logs.
-
-Render deployment fails
-
-Check Render deployment logs for dependency or startup errors.
-
-Python dependency compatibility error
-
-Use the tested Python 3.12 environment.
-
-23. Production Deployment
-
-FraudLens is deployed using:
-
-GitHub
-   ↓
-Render
-   ↓
-Gunicorn
-   ↓
-Flask
-
-Build Command
+Build command
 
 pip install -r requirements.txt
 
-Start Command
+Start command
 
 gunicorn src.app:app
 
-Python Version
+The deployed application uses Python 3.12 because that is the tested environment for the pinned machine-learning dependencies.
 
-The deployed service uses Python 3.12.
+11. Research / Methodology Page
 
-24. Deployment Link
+The project also contains a separate research and methodology page available at:
 
-🌐 Live Application
+/about
 
-https://ccfdp-1.onrender.com
+It is intended for the academic side of the project and covers topics such as:
 
-The application is publicly accessible and can be used for demonstration purposes.
+Problem statement
 
-25. GitHub Repository
+Literature review
 
-💻 Source Code
+Research gap
 
-https://github.com/chanchalsaini576/ccfdp
+Methodology
 
-26. Project Checklist
+Architecture
 
-Synthetic transaction dataset
+Results
 
-50,000 transaction records
+Timeline
 
-Severe class imbalance
+References
 
-Human-readable transaction features
+12. Model Files
 
-Stratified train/test split
+The models/ directory contains the files required by the Flask application.
 
-Standard scaling
+best_model.pkl
+
+Selected trained model.
+
+scaler.pkl
+
+Scaler used during preprocessing.
+
+explainer.pkl
+
+SHAP explainer used by the dashboard.
+
+metadata.json
+
+Stores model-related metadata and evaluation results.
+
+13. Important Notes
+
+This is a student project / academic demonstration.
+
+The transaction data is synthetic.
+
+The live dashboard does not process real banking transactions.
+
+The model is intended for experimentation and demonstration, not for production banking decisions.
+
+The live demo may generate suspicious transactions more frequently than the underlying training distribution so that alerts are visible during a short presentation.
+
+14. Future Improvements
+
+Possible next steps for Project-II include:
+
+Kafka-based transaction streaming
+
+Database integration
+
+Model monitoring
+
+Fraud feedback storage
+
+Automated retraining
+
+Docker deployment
+
+Better alert management
+
+User authentication
+
+Model drift detection
+
+Testing with real-world datasets where permitted
+
+15. What I Learned from This Project
+
+This project helped me work with several parts of an end-to-end machine learning application instead of only training a model.
+
+Key areas included:
+
+Data generation and preprocessing
+
+Imbalanced classification
+
+SMOTE
+
+Model comparison
+
+XGBoost
+
+SHAP explainability
+
+Flask
+
+REST APIs
+
+HTML/CSS/JavaScript integration
+
+Git and GitHub
+
+Cloud deployment using Render
+
+16. Project Status
+
+Current status:
+
+Dataset generation
+
+Preprocessing
 
 SMOTE
 
@@ -806,25 +441,11 @@ Random Forest
 
 XGBoost
 
-PR-AUC evaluation
+Model evaluation
 
-ROC-AUC evaluation
-
-Best-model selection
-
-SHAP explainability
-
-Saved model artifacts
+SHAP explanations
 
 Flask dashboard
-
-Real-time transaction simulation
-
-Risk scoring
-
-SHAP feature explanations
-
-Research & Methodology page
 
 GitHub repository
 
@@ -832,44 +453,18 @@ Render deployment
 
 Public live demo
 
-27. Conclusion
-
-FraudLens demonstrates an end-to-end approach to explainable credit card fraud detection by combining machine learning, imbalanced-data handling, SHAP explainability, and real-time risk monitoring.
-
-The complete workflow is:
-
-Data Generation
-       ↓
-Data Preprocessing
-       ↓
-Train/Test Split
-       ↓
-SMOTE
-       ↓
-Machine Learning
-       ↓
-Model Evaluation
-       ↓
-Best Model
-       ↓
-SHAP Explainability
-       ↓
-Real-Time Risk Scoring
-       ↓
-Flask Dashboard
-       ↓
-Cloud Deployment
-
-The system demonstrates how machine learning can be used not only to identify potentially fraudulent transactions but also to provide interpretable explanations for those predictions.
-
-👩‍💻 Project
-
-FraudLens — Explainable AI-Driven Credit Card Fraud Detection System
+17. Links
 
 Live Demo
 
 https://ccfdp-1.onrender.com
 
-GitHub
+GitHub Repository
 
 https://github.com/chanchalsaini576/ccfdp
+
+18. Project Title
+
+FraudLens – Credit Card Fraud Detection & Risk Monitoring
+
+This project was developed as an academic machine learning and web application project focused on understanding fraud detection, explainable AI, and real-time risk monitoring.
