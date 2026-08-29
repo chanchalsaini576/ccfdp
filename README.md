@@ -114,6 +114,8 @@ Analyst feedback
 
 Suspicious transaction simulation
 
+
+
 3. Dataset
 
 The project uses a synthetic dataset created specifically for the project.
@@ -146,6 +148,8 @@ card_present
 avg_amount_30d
 account_age_days
 is_new_merchant
+
+
 
 4. Machine Learning Approach
 
@@ -194,6 +198,8 @@ models/
 
 For the currently deployed version, the dashboard reports Random Forest as the active model.
 
+
+
 5. Model Evaluation
 
 Fraud detection is an imbalanced classification problem, so accuracy alone can be misleading.
@@ -218,6 +224,8 @@ The synthetic data contains intentionally learnable fraud patterns so that the p
 
 These results should not be interpreted as expected performance on real-world banking data.
 
+
+
 6. Explainable AI with SHAP
 
 After model selection, the application uses SHAP to explain individual predictions.
@@ -234,6 +242,8 @@ affect this prediction?
 This makes the prediction easier to understand instead of showing only a final fraud score.
 
 For example, a transaction with unusual distance, a high amount, and unusual transaction velocity may receive stronger fraud-related contributions depending on the trained model.
+
+
 
 7. Flask Dashboard
 
@@ -265,6 +275,8 @@ Recent transaction statistics
 The application loads the trained model artifacts when it starts.
 
 Training is performed offline, while prediction/inference happens during the live dashboard session.
+
+
 
 8. Project Structure
 
