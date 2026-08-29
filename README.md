@@ -438,7 +438,11 @@ Live Inference
 
 When the Flask application starts, it loads the trained model and supporting files.
 
+
+
 A simulated transaction then follows:
+
+
 
 Incoming Simulated Transaction
             ↓
