@@ -1,6 +1,6 @@
 FraudLens – Credit Card Fraud Detection & Risk Monitoring
 
-FraudLens is a B.Tech project that explores how machine learning can be used to detect suspicious credit card transactions and explain the factors behind a prediction.
+FraudLens is a B.Tech project and also a ncc project that explores how machine learning can be used to detect suspicious credit card transactions and explain the factors behind a prediction.
 
 The project combines a machine learning pipeline with a Flask-based dashboard. The dashboard simulates incoming transactions, calculates a fraud-risk score, and provides feature-level explanations using SHAP.
 
